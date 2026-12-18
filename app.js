@@ -15,8 +15,8 @@ const scenarios = [{
   status: '进行中',
   color: 'blue',
   branch: 'feat/login',
-  goal: '优化登录失败时的提示，让用户知道下一步该怎么做。',
-  items: ['先整理登录失败的场景，明确每种情况对应的用户提示。', '把提示文案集中到同一处，登录表单根据状态显示对应操作。', '已完成登录状态梳理，正在更新提示文案和表单交互。', '已核对文案与设计稿，所有提示都提供了下一步操作。', '三组用例均已通过，覆盖输入为空、登录失败和网络异常。', '本次变更包含提示文案、重试交互和测试记录，可交给团队验收。'],
+  goal: '断网时别只弹“登录失败”，给用户一个重试按钮。',
+  items: ['只有网络异常才显示重试按钮。密码输错了，还是提示重新输入。', '提示放在密码框下方。用户点“重新尝试”时，保留表单内容。', '我在登录表单里加了“重新尝试”。按钮和断网提示放在一起。', '核对过了，密码错误不会触发网络重试。', '断网、密码错误、空表单，三个用例都通过了。', '请断开网络再登录，恢复连接后点“重新尝试”，检查是否需要重新填表。'],
   files: ['登录体验需求.md', '登录交互方案.md', 'LoginForm.tsx', '代码审查记录.md', 'LoginForm.test.tsx', '登录模块交付清单.md'],
   snippet: "&lt;Notice role=&quot;status&quot;&gt;\n  {message}\n  &lt;Button&gt;重新尝试&lt;/Button&gt;\n&lt;/Notice&gt;"
 }, {
@@ -61,8 +61,25 @@ $('#rail').innerHTML = '<img src="assets/cecoder.svg" alt="Cecoder">' + [
   ['Settings', '设置', 'settings']
 ].map(([i, t, k]) => '<button ' + (k === 'space' ? 'class="active" ' : '') + 'data-open="' + k + '">' + icon(i) + t + '</button>').join('');
 
+// Two families of Bézier curves gather into the task window.
+const strands = Array.from({length: 55}, (_, i) => {
+  const u = i / 54;
+  return `<path d="M-15 ${45+u*370} C160 ${30+u*520} 226 ${540-u*390} 540 ${411+u*86} S1050 ${586-u*530} 1460 ${52+u*350}"/>`;
+}).join('');
+$('.stream').innerHTML = `<defs><linearGradient id="thread"><stop stop-color="var(--blue)"/><stop offset=".28" stop-color="var(--aqua)"/><stop offset=".69" stop-color="var(--blue)"/><stop offset="1" stop-color="var(--violet)"/></linearGradient></defs><g stroke="url(#thread)">${strands}</g>`;
+$$('[data-case]').forEach(button => button.onclick = () => {
+  stop();
+  task = Number(button.dataset.case);
+  move(0);
+  if (narrow()) $('#cases').scrollIntoView({block: 'start'});
+});
+$('#advance').onclick = () => { stop(); move((step + 1) % names.length) };
 function renderDemo() {
   const d = scenarios[task];
+  $$('[data-case]').forEach((el, i) => el.setAttribute('aria-pressed', i === task));
+  $('#goal').textContent = d.goal;
+  $('#advance').innerHTML = (step === 5 ? '重新体验' : '下一步：' + names[step + 1]) + icon('ArrowRight');
+  $('#demo').style.setProperty('--progress', ((step + 1) / names.length * 100) + '%');
   const complete = step === 5,
     status = complete ? '已完成' : (step === 1 && task === 1 ? '待确认' : '进行中');
   $('#tasks').innerHTML = scenarios.map((a, i) => '<button aria-pressed="' + (task === i) + '" class="' + (task === i ? 'active' : '') + '" data-task="' + i + '"><strong>' + a.name + '</strong><small class="' + (task === i ? (complete ? 'green' : status === '待确认' ? 'orange' : 'blue') : a.color) + '">' + (task === i ? status : a.status) + '</small></button>').join('');
@@ -138,6 +155,14 @@ $('#watch').onclick = () => {
   stop();
   play(true)
 };
+$('#footer-demo').onclick = e => {
+  e.preventDefault();
+  $('#watch').click()
+};
+$('#footer-release').onclick = e => {
+  e.preventDefault();
+  $('#release').click()
+};
 $('#play').onclick = () => play();
 $('#demo').addEventListener('click', e => {
   let b = e.target.closest('button');
@@ -149,11 +174,7 @@ $('#demo').addEventListener('click', e => {
     chat = +v.chat;
     renderChat()
   }
-  if (v.step != null) {
-    selected = +v.step;
-    chat = 0;
-    renderDemo()
-  }
+  if (v.step != null) move(+v.step);
   if (v.file != null) {
     selected = +v.file;
     chat = 1;
@@ -209,10 +230,10 @@ function role(n) {
 }
 role(0);
 const feats = [
-  ['Workflow', '让流程适应项目', '按任务选择工序，调整顺序，把评审和交付确认留在流程里。', 'task', '编排工序'],
-  ['CalendarClock', '让例行工作按时开始', '为站会简报、评审提醒设置运行时间，随时查看任务规则与记录。', 'auto', '探索自动化'],
-  ['Blocks', '扩展团队的工具箱', '在插件中心管理扩展，查看内置工具和实验性插件的配置。', 'plugin', '浏览插件'],
-  ['ChartNoAxesCombined', '看清团队的工作进度', '从空间概览查看任务状态和成员分布，为下一次排期提供依据。', 'manage', '查看看板']
+  ['Workflow', '工序编排', '这次改动需要设计评审？把它拖到开发前面。', 'task', '新建任务'],
+  ['CalendarClock', '自动化任务', '把简报安排在站会前。上次跑没跑，翻一下运行记录。', 'auto', '查看任务'],
+  ['Blocks', '插件中心', '查看工作台装了哪些插件，按项目需要调整配置。', 'plugin', '浏览插件'],
+  ['ChartNoAxesCombined', '空间概览', '排期前，先看还有多少需求待开发，分别在谁手里。', 'manage', '查看看板']
 ];
 $('.features').innerHTML = feats.map(([k, t, d, key, c], i) => '<button class="feature" data-open="' + key + '"><div class="art art' + i + '"><div class="orbit"></div>' + icon(k) + '</div><h3>' + t + '</h3><p>' + d + '</p><span class="link">' + c + icon('ArrowUpRight') + '</span></button>').join('');
 const questions = [
@@ -344,174 +365,18 @@ window.addEventListener('scroll', () => $('#header').classList.toggle('down', sc
 window.addEventListener('message', e => {
   if (e.source === screenBox.querySelector('iframe')?.contentWindow && e.data === 'cecoder:close') viewer.close()
 });
-const air = $('#air'),
-  ctx = air.getContext('2d'),
-  mist = $('#mist'),
-  ridge = $('#ridge');
-let W, H, dpr, particles = [],
-  sparks = [],
-  pointer = {
-    x: 0,
-    y: 0
-  },
-  dx = 0,
-  dy = 0,
-  last = 0,
-  raf = 0,
-  visible = true;
-
-function size() {
-  W = air.clientWidth;
-  H = air.clientHeight;
-  dpr = Math.min(window.devicePixelRatio || 1, 1.6);
-  air.width = W * dpr;
-  air.height = H * dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  particles = Array.from({
-    length: Math.round(W * .32)
-  }, () => ({
-    x: Math.random() * .34,
-    y: Math.random(),
-    k: Math.random() * 6.28,
-    r: Math.random() * 1.8 + .4,
-    dir: Math.random() < .5 ? 1 : -1
-  }));
-  if (still) draw(0)
-}
-
-function draw(t) {
-  if (!still && (!visible || document.hidden)) {
-    raf = 0;
-    return
-  }
-  if (!still) raf = requestAnimationFrame(draw);
-  if (t && t - last < 30) return;
-  last = t;
-  dx += (pointer.x - dx) * .075;
-  dy += (pointer.y - dy) * .075;
-  const travel = still ? 0 : Math.min(56, scrollY * .09);
-  mist.style.transform = 'translate3d(' + (-dx * 8) + 'px,' + (-dy * 5 + travel) + 'px,0)';
-  ridge.style.transform = 'translate3d(' + (-dx * 19) + 'px,' + (-dy * 11 + travel * .3) + 'px,0)';
-  ctx.clearRect(0, 0, W, H);
-  const time = t / 1000;
-  // Short-lived points of light at the edges of the scene.
-  if (!still && sparks.length) {
-    ctx.save();
-    sparks = sparks.filter(s => t - s.t < 800);
-    for (const s of sparks) {
-      const u = Math.max(0, (t - s.t) / 800),
-        r = s.size * (1 - u);
-      ctx.globalAlpha = .8 * (1 - u);
-      ctx.fillStyle = s.color;
-      ctx.shadowColor = '#1983ff';
-      ctx.shadowBlur = 5;
-      const x = s.x + s.v * u * 16,
-        y = s.y - u * 40;
-      ctx.beginPath();
-      ctx.moveTo(x - r, y);
-      ctx.quadraticCurveTo(x, y, x, y - r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.quadraticCurveTo(x, y, x, y + r);
-      ctx.quadraticCurveTo(x, y, x - r, y);
-      ctx.fill()
-    }
-    ctx.restore()
-  }
-  for (const p of particles) {
-    const a = (p.y + 1 - (time * (.018 + .005 * p.r)) % 1) % 1;
-    const x = (p.dir === 1 ? p.x : 1 - p.x) * W + Math.cos(p.k + time * .6) * 11 - dx * p.r * 9;
-    const y = H * (.12 + .61 * a + .3 * p.x) - dy * p.r * 5;
-    ctx.fillStyle = a > .46 ? '#fff' : '#128cff';
-    ctx.globalAlpha = Math.min(1, a * 5) * (1 - p.x * 2.8) * (.61 + .39 * Math.sin(time * 1.7 + p.k));
-    ctx.fillRect(x, y, p.r, p.r);
-  }
-  for (let side = 0; side < 2; side++) {
-    ctx.save();
-    if (side) {
-      ctx.translate(W, 0);
-      ctx.scale(-1, 1)
-    }
-    const y0 = (side ? .46 : .49) * H;
-    for (let j = 0; j < 4; j++) {
-      const y = y0 + H * j * .041 + Math.sin(time * .65 + j) * 6 - dy * 9;
-      const end = W * .42;
-      const path = new Path2D();
-      path.moveTo(-10, y);
-      path.bezierCurveTo(W * .14, y + H * (side ? .18 : -.13), W * .15, y + H * (side ? -.19 : .21), end, y + H * .09);
-      const grad = ctx.createLinearGradient(0, 0, end, 0);
-      grad.addColorStop(0, '#ffffff4a');
-      grad.addColorStop(.55, '#fff');
-      grad.addColorStop(1, '#ffffff00');
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = .85;
-      ctx.globalAlpha = .48;
-      ctx.stroke(path);
-      const p = (time * .17 + j * .25 + side * .46) % 1;
-      let line = ctx.createLinearGradient(0, 0, end, 0);
-      line.addColorStop(Math.max(0, p - .23), '#ffffff00');
-      line.addColorStop(p, '#fff');
-      line.addColorStop(Math.min(1, p + .015), '#ffffff00');
-      ctx.lineWidth = 1.8;
-      ctx.globalAlpha = Math.sin(Math.PI * p);
-      ctx.shadowColor = '#fff';
-      ctx.shadowBlur = 6;
-      ctx.strokeStyle = line;
-      ctx.stroke(path);
-      ctx.shadowBlur = 0
-    }
-    ctx.restore()
-  }
-}
-
-function start() {
-  if (!still && !raf && visible && !document.hidden) raf = requestAnimationFrame(draw)
-}
+const motionButton = $('#motion');
 
 function motion(state) {
   still = state;
   document.documentElement.classList.toggle('still', still);
-  const b = $('#motion');
-  b.title = still ? '开启页面动效' : '关闭页面动效';
-  b.setAttribute('aria-label', b.title);
-  b.setAttribute('aria-pressed', !still);
-  if (still) {
-    cancelAnimationFrame(raf);
-    raf = 0;
-    dx = dy = 0;
-    draw(0);
-    stop()
-  } else start()
+  motionButton.title = still ? '开启页面动效' : '关闭页面动效';
+  motionButton.setAttribute('aria-label', motionButton.title);
+  motionButton.setAttribute('aria-pressed', !still);
+  if (still) stop()
 }
-$('#motion').onclick = () => motion(!still);
-window.addEventListener('pointermove', e => {
-  pointer.x = e.clientX / W * 2 - 1;
-  pointer.y = e.clientY / innerHeight * 2 - 1;
-  if (still || !visible || e.pointerType !== 'mouse' || Math.abs(pointer.x) < .55 || viewer.open) return;
-  const y = e.clientY + scrollY - $('#header').offsetHeight;
-  if (y < 0 || y > H * .78 || sparks.length > 28) return;
-  const t = performance.now();
-  if (t - (sparks.at(-1)?.t || 0) > 28) sparks.push({
-    x: e.clientX,
-    y,
-    t,
-    v: Math.random() * 2 - 1,
-    size: 2 + Math.random() * 5,
-    color: y > H * .35 ? 'white' : '#359bff'
-  })
-}, {
-  passive: true
-});
-window.addEventListener('resize', size);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stop();
-  else start()
-});
-new IntersectionObserver(([entry]) => {
-  visible = entry.isIntersecting;
-  start()
-}).observe(air);
+motionButton.onclick = () => motion(!still);
 reduce.addEventListener('change', e => motion(e.matches));
-size();
 motion(still);
 
 

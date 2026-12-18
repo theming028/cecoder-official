@@ -3,12 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0b7cff">
 <title>Cecoder 2.0 · 企业级 AI 研发协作平台</title>
 <meta name="description" content="从需求设计、开发实现到测试交付，体验 Cecoder 团队工作空间、AI 协作与工序编排。">
 <link rel="icon" href="assets/cecoder.svg">
-<link rel="preload" href="assets/mist.webp" as="image">
-<link rel="preload" href="assets/ridge.webp" as="image">
 <link rel="stylesheet" href="style.css">
 <script defer src="assets/icons.js"></script>
 <script defer src="app.js"></script>
@@ -40,30 +38,18 @@
 </header>
 <main id="home">
  <section class="hero">
-  <div class="land" aria-hidden="true">
-   <div class="grid"></div><div id="mist"></div><div id="ridge"></div>
-   <canvas id="air"></canvas>
-   <svg class="flight" viewBox="0 0 1440 650" preserveAspectRatio="xMidYMid slice" fill="none">
-    <defs>
-     <linearGradient id="paper" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#f4ffff"/><stop offset="1" stop-color="#3d9bff"/></linearGradient>
-     <linearGradient id="fold" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#0462f9"/><stop offset="1" stop-color="#39beff"/></linearGradient>
-     <linearGradient id="light"><stop stop-color="#4c9fff" stop-opacity=".03"/><stop offset="1" stop-color="#2087ff"/></linearGradient>
-    </defs>
-    <path class="trail" d="M998 382 C1140 276 1030 108 1130 180 C1260 273 976 298 1185 151" stroke="url(#light)" stroke-width="1.5" stroke-dasharray="5 6"/>
-    <g class="plane" transform="translate(1175 91) rotate(8 44 32)">
-     <path d="M-8 35 82 0 28 48Z" fill="url(#paper)"/><path d="M19 43 82 0 25 66Z" fill="#126bf9"/><path d="M25 66 31 46 82 0Z" fill="#0639ba"/><path d="M31 46 82 0 58 63Z" fill="url(#fold)"/><path d="M-8 35 82 0 31 46" stroke="#fff" stroke-opacity=".86"/>
-    </g>
-    <g stroke="#3189ff" opacity=".7"><path d="M191 166h10m-5-5v10M308 94h7m-3.5-3.5v7M1313 191h8m-4-4v8M1043 86h6m-3-3v6M226 262h8m-4-4v8"/></g>
-    <g class="twinkle" fill="url(#fold)"><path d="M299 159Q301 177 318 178Q301 180 299 197Q297 180 280 178Q297 176 299 159"/><path d="M322 147Q322 156 331 156Q322 157 322 166Q321 157 313 156Q321 155 322 147"/></g>
-   </svg>
-  </div>
   <div class="copy wrap">
-   <button id="release" class="badge"><span><i data-i="Sparkles"></i> 2.0</span>探索 Cecoder 新特性 <i data-i="ChevronRight"></i></button>
-   <h1>让 <em>AI</em> 成为团队的一员</h1>
-   <p>企业级 AI 研发协作平台<span class="comma">，</span><span class="subline">从需求、设计、编码到交付，全程协作。</span></p>
-   <div class="actions"><button class="btn primary" data-open="home">立即体验 <i data-i="ArrowRight"></i></button><button class="btn ghost" id="watch"><i data-i="CirclePlay"></i>观看演示</button></div>
+   <button id="release" class="badge">Cecoder 2.0 更新了什么？<i data-i="ChevronRight"></i></button>
+   <h1>这段代码，为什么改？</h1>
+   <p>在 Cecoder 打开一条任务，<wbr>就能看到原始需求、AI 改的代码和测试结果。</p>
+   <div class="actions"><button class="btn primary" data-open="home">立即体验 <i data-i="ArrowRight"></i></button><button class="btn ghost" id="watch"><i data-i="CirclePlay"></i>观看演示 · 17 秒</button></div>
+   <div id="cases" role="group" aria-label="切换示例任务">
+    <button data-case="0"><i data-i="CodeXml"></i>登录优化</button><button data-case="1"><i data-i="PanelsTopLeft"></i>看板设计</button><button data-case="2"><i data-i="ChartNoAxesCombined"></i>订单性能</button>
+   </div>
   </div>
+  <svg class="stream" aria-hidden="true" viewBox="0 0 1440 600" preserveAspectRatio="none"></svg>
   <div id="demo" class="demo" aria-label="团队协作交互示例" role="region">
+   <div class="brief"><span>示例需求</span><strong id="goal"></strong><button id="advance"></button></div>
    <div class="mobile-head"><button data-open="desktop">完整工作台 <i data-i="ArrowUpRight"></i></button><button class="leave" aria-label="退出演示"><i data-i="X"></i></button></div><div id="frame"><div class="window">
     <div class="titlebar"><span class="lights"><b></b><b></b><b></b></span><div><img src="assets/cecoder.svg" alt="">Cecoder <span>/</span> 团队工作空间</div><button class="expand" aria-label="放大工作台" title="放大工作台"><i data-i="Maximize2"></i></button></div>
     <div class="shell">
@@ -82,7 +68,7 @@
  </section>
  <section class="wrap section" id="scenarios">
   <div class="eyebrow"><i data-i="Layers"></i> 解决方案</div>
-  <h2>一项需求，<span>整个团队一起推进</span></h2>
+  <h2>谁来接手下一步？</h2>
   <div class="role-row">
    <div id="roles"></div>
    <div class="showcase" id="scene"></div>
@@ -90,13 +76,21 @@
  </section>
  <section class="enterprise section" id="enterprise"><div class="wrap">
   <div class="eyebrow"><i data-i="Network"></i> 企业能力</div>
-  <h2>把团队的研发经验，<span>留在工作空间</span></h2>
+  <h2>团队常用工具</h2>
   <div class="features"></div>
  </div></section>
  <section class="wrap section faq" id="faq"><div><div class="eyebrow"><i data-i="CircleHelp"></i> 常见问题</div><h2>了解 Cecoder</h2></div><div id="questions"></div></section>
- <section class="end"><h2>从第一项任务开始</h2><button class="btn primary" data-open="task">体验工序编排 <i data-i="ArrowRight"></i></button></section>
+ <section class="end"><h2>试着给登录页改一条提示</h2><div class="end-actions"><button class="btn light" data-open="task">新建示例任务 <i data-i="ArrowRight"></i></button></div></section>
 </main>
-<footer class="wrap"><a class="brand" href="#home"><img src="assets/cecoder.svg" alt="">Cecoder</a><span>中电金信研究院 · 数字构建平台实验室</span><button id="top">回到顶部 <i data-i="ArrowUp"></i></button></footer>
+<footer>
+ <div class="wrap footer-main">
+  <div class="footer-brand"><a class="brand" href="#home"><img src="assets/cecoder.svg" alt="">Cecoder</a><p>面向软件团队的 AI 研发工作台。</p></div>
+  <div class="footer-col"><h3>产品</h3><a href="#demo">协作工作台</a><a href="#scenarios">解决方案</a><a href="#enterprise">企业能力</a></div>
+  <div class="footer-col"><h3>资源</h3><a href="#faq">常见问题</a><a href="#demo" id="footer-demo">观看演示</a><a href="#release" id="footer-release">版本亮点</a></div>
+  <div class="footer-col"><h3>团队</h3><span>中电金信研究院</span><span>数字构建平台实验室</span><span>本地交互原型</span></div>
+ </div>
+ <div class="wrap footer-bottom"><span>© 2026 Cecoder · 中电金信研究院</span><button id="top">回到顶部 <i data-i="ArrowUp"></i></button></div>
+</footer>
 <dialog id="viewer" aria-labelledby="vtitle"><div class="dialog-head"><img src="assets/cecoder.svg" alt=""><strong id="vtitle"></strong><span id="hint"></span><button aria-label="关闭" class="close"><i data-i="X"></i></button></div><div id="screen"></div><div id="pan"><button data-pan="left">左侧</button><button data-pan="center">中间</button><button data-pan="right">右侧</button><button data-pan="fit">全览</button></div></dialog>
 <dialog id="news" aria-labelledby="ntitle"><button class="close" aria-label="关闭"><i data-i="X"></i></button><div class="eyebrow"><i data-i="Sparkles"></i>Cecoder 2.0</div><h2 id="ntitle">版本亮点</h2><div id="changes"></div></dialog>
 </body></html>
