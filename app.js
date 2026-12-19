@@ -61,25 +61,9 @@ $('#rail').innerHTML = '<img src="assets/cecoder.svg" alt="Cecoder">' + [
   ['Settings', '设置', 'settings']
 ].map(([i, t, k]) => '<button ' + (k === 'space' ? 'class="active" ' : '') + 'data-open="' + k + '">' + icon(i) + t + '</button>').join('');
 
-// Two families of Bézier curves gather into the task window.
-const strands = Array.from({length: 55}, (_, i) => {
-  const u = i / 54;
-  return `<path d="M-15 ${45+u*370} C160 ${30+u*520} 226 ${540-u*390} 540 ${411+u*86} S1050 ${586-u*530} 1460 ${52+u*350}"/>`;
-}).join('');
-$('.stream').innerHTML = `<defs><linearGradient id="thread"><stop stop-color="var(--blue)"/><stop offset=".28" stop-color="var(--aqua)"/><stop offset=".69" stop-color="var(--blue)"/><stop offset="1" stop-color="var(--violet)"/></linearGradient></defs><g stroke="url(#thread)">${strands}</g>`;
-$$('[data-case]').forEach(button => button.onclick = () => {
-  stop();
-  task = Number(button.dataset.case);
-  move(0);
-  if (narrow()) $('#cases').scrollIntoView({block: 'start'});
-});
-$('#advance').onclick = () => { stop(); move((step + 1) % names.length) };
 function renderDemo() {
   const d = scenarios[task];
-  $$('[data-case]').forEach((el, i) => el.setAttribute('aria-pressed', i === task));
-  $('#goal').textContent = d.goal;
-  $('#advance').innerHTML = (step === 5 ? '重新体验' : '下一步：' + names[step + 1]) + icon('ArrowRight');
-  $('#demo').style.setProperty('--progress', ((step + 1) / names.length * 100) + '%');
+  $$('.task-switch button').forEach((b,i) => b.setAttribute('aria-pressed', i === task));
   const complete = step === 5,
     status = complete ? '已完成' : (step === 1 && task === 1 ? '待确认' : '进行中');
   $('#tasks').innerHTML = scenarios.map((a, i) => '<button aria-pressed="' + (task === i) + '" class="' + (task === i ? 'active' : '') + '" data-task="' + i + '"><strong>' + a.name + '</strong><small class="' + (task === i ? (complete ? 'green' : status === '待确认' ? 'orange' : 'blue') : a.color) + '">' + (task === i ? status : a.status) + '</small></button>').join('');
@@ -159,10 +143,6 @@ $('#footer-demo').onclick = e => {
   e.preventDefault();
   $('#watch').click()
 };
-$('#footer-release').onclick = e => {
-  e.preventDefault();
-  $('#release').click()
-};
 $('#play').onclick = () => play();
 $('#demo').addEventListener('click', e => {
   let b = e.target.closest('button');
@@ -200,7 +180,7 @@ function expand() {
   $('.expand').innerHTML = icon(active ? 'Minimize2' : 'Maximize2');
   $('.expand').title = active ? '退出放大' : '放大工作台';
   $('.expand').setAttribute('aria-label', $('.expand').title);
-  $$('header,footer,main>.section,.end,.copy').forEach(el => el.inert = active);
+  $$('.sky,footer,main>.section').forEach(el => el.inert = active);
   if (!active) {
     stop();
     savedFocus?.focus({
@@ -217,32 +197,18 @@ function expand() {
 }
 $('.leave').onclick = $('.expand').onclick = expand;
 renderDemo();
-const roles = [
-  ['产品与设计', '把需求拆成可评审的工序', '写下目标，附上需求文档，为这项任务选择设计、评审与开发工序。顺序有变，直接拖动调整。', '体验工序编排', 'task', '新建工作任务', '工序编排', ['需求澄清', '交互设计', '设计评审', '开发实现']],
-  ['研发与测试', '把代码变更和验证放在一起', '从项目目录打开文件，在对话里核对修改方案。沿着同一条任务记录，继续审查代码、补充测试。', '查看会话示例', 'chat', '登录模块优化', '变更文件', ['LoginForm.tsx', 'notice.ts', 'LoginForm.test.tsx', '变更记录.md']],
-  ['团队管理', '及时发现卡住的工作', '在空间概览中查看工作项分布、成员任务状态与用时，找到需要协调的环节。', '查看空间概览', 'manage', '团队工作空间', '工作项统计', ['已登记', '待开发', '开发中', '已完成']]
-];
-
-function role(n) {
-  $('#roles').innerHTML = roles.map(([label, title, desc, cta, key], i) => '<div class="role ' + (n === i ? 'sel' : '') + '"><button data-role="' + i + '" aria-expanded="' + (n === i) + '"><small>0' + (i + 1) + '</small>' + label + icon(i === n ? 'Minus' : 'Plus') + '</button>' + (n === i ? '<h3>' + title + '</h3><p>' + desc + '</p><button data-open="' + key + '" class="link">' + cta + icon('ArrowUpRight') + '</button>' : '') + '</div>').join('');
-  let a = roles[n];
-  $('#scene').innerHTML = '<div class="board"><div class="pane-head"><strong>' + icon(['SquarePlus', 'GitBranch', 'PanelsTopLeft'][n]) + ' ' + a[5] + '</strong><small>示例</small></div><h3>' + a[6] + '</h3><div class="' + (n === 2 ? 'bars' : 'rows') + '">' + a[7].map((t, i) => n === 2 ? '<div><span>' + [12, 21, 18, 36][i] + '</span><b style="height:' + [26, 49, 42, 86][i] + '%"></b>' + t + '</div>' : '<div style="animation-delay:' + i * .07 + 's">' + icon(n === 0 ? 'GripVertical' : 'FileCode2') + t + (n === 0 ? icon('ChevronsUpDown') : '<span class="green">+' + [24, 8, 12, 5][i] + '</span>') + '</div>').join('') + '</div></div>'
-}
-role(0);
-const feats = [
-  ['Workflow', '工序编排', '这次改动需要设计评审？把它拖到开发前面。', 'task', '新建任务'],
-  ['CalendarClock', '自动化任务', '把简报安排在站会前。上次跑没跑，翻一下运行记录。', 'auto', '查看任务'],
-  ['Blocks', '插件中心', '查看工作台装了哪些插件，按项目需要调整配置。', 'plugin', '浏览插件'],
-  ['ChartNoAxesCombined', '空间概览', '排期前，先看还有多少需求待开发，分别在谁手里。', 'manage', '查看看板']
-];
-$('.features').innerHTML = feats.map(([k, t, d, key, c], i) => '<button class="feature" data-open="' + key + '"><div class="art art' + i + '"><div class="orbit"></div>' + icon(k) + '</div><h3>' + t + '</h3><p>' + d + '</p><span class="link">' + c + icon('ArrowUpRight') + '</span></button>').join('');
 const questions = [
   ['Cecoder 适合哪些团队？', '适合需要产品、设计、研发和测试共同交付软件的团队。个人可以从一次会话开始，团队可以按项目组织任务、工序与交付物。'],
   ['如何开始体验？', '选择「立即体验」即可进入本地工作台原型，无需注册。点击左侧已有会话查看分析过程，或选择「新任务」体验工序编排。手机上先进入示例任务，点顶部「完整工作台」即可查看桌面原型。'],
   ['能调整每项任务的工序吗？', '可以。在新建任务窗口中，可添加、移除和拖动工序，交付确认保留在最后。个人目录和团队空间的默认工序有所不同。'],
+  ['怎样查看 AI 修改的文件？','在演示窗口选择一项工序，点右侧的文件名，或切换到「工作目录」查看已有产物。'],
+  ['可以让任务自动运行吗？','在自动化任务里可以查看定时规则和历史运行记录。这里仅展示配置过程，不会启动真实任务。'],
+  ['在哪里看团队排期？','在团队空间打开日历，按日、周、月查看团队安排。空间概览中还可以查看任务分布。'],
+  ['可以扩展工作台吗？','可以从插件中心查看已安装的工具和插件配置。'],
   ['演示会调用真实模型或提交代码吗？', '不会。官网使用预设任务展示协作过程，工作台是交互原型。对话、代码、运行记录与看板数据均为示例。体验时请使用示例资料。']
 ];
 $('#questions').innerHTML = questions.map(([q, a]) => '<details><summary>' + q + icon('Plus') + '</summary><p>' + a + '</p></details>').join('');
+$('#questions details').open = true;
 $('#changes').innerHTML = [
   ['PanelsTopLeft', '团队工作空间', '按空间组织任务与会话，随时查看项目目录。', 'space'],
   ['Workflow', '工序编排', '从概要设计到交付确认，自定义每个任务的流程。', 'task'],
@@ -254,19 +220,6 @@ $('#release').onclick = () => {
 };
 const viewer = $('#viewer'),
   screenBox = $('#screen');
-const closeMenus = () => {
-  $$('.dropdown').forEach(d => {
-    d.classList.remove('open');
-    d.firstElementChild.setAttribute('aria-expanded', 'false')
-  })
-};
-
-function menu(on) {
-  $('#nav').classList.toggle('show', on);
-  $('.menu').setAttribute('aria-expanded', on);
-  $('.menu').innerHTML = icon(on ? 'X' : 'Menu')
-}
-$('.menu').onclick = () => menu(!$('#nav').classList.contains('show'));
 let panel = 'center',
   currentKey = '';
 
@@ -322,17 +275,6 @@ viewer.onclose = () => {
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('button,a');
-  const toggle = e.target.closest('.dropdown>button');
-  if (toggle) {
-    const d = toggle.parentNode,
-      open = !d.classList.contains('open');
-    closeMenus();
-    d.classList.toggle('open', open);
-    toggle.setAttribute('aria-expanded', open);
-    return
-  }
-  closeMenus();
-  if (!e.composedPath().includes($('.menu')) && $('#nav').classList.contains('show')) menu(false);
   if (e.target.tagName === 'DIALOG' && !e.target.contains(b)) {
     const r = e.target.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.target.close()
@@ -340,28 +282,15 @@ document.addEventListener('click', e => {
   if (!b) return;
   if (b.classList.contains('close')) b.closest('dialog').close();
   if (b.dataset.open) view(b.dataset.open);
-  if (b.dataset.role != null) {
-    role(+b.dataset.role);
-    if (b.closest('#roles')) $('#roles [data-role="' + b.dataset.role + '"]').focus({
-      preventScroll: true
-    })
-  }
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('dialog[open]')) {
-    closeMenus();
-    menu(false);
     if ($('#demo.full')) expand()
   }
 });
 $('#top').onclick = () => window.scrollTo({
   top: 0
 });
-window.addEventListener('scroll', () => $('#header').classList.toggle('down', scrollY > 12), {
-  passive: true
-});
-
-
 window.addEventListener('message', e => {
   if (e.source === screenBox.querySelector('iframe')?.contentWindow && e.data === 'cecoder:close') viewer.close()
 });
@@ -373,30 +302,88 @@ function motion(state) {
   motionButton.title = still ? '开启页面动效' : '关闭页面动效';
   motionButton.setAttribute('aria-label', motionButton.title);
   motionButton.setAttribute('aria-pressed', !still);
+  motionButton.textContent = still ? '开启动效' : '关闭动效';
   if (still) stop()
 }
 motionButton.onclick = () => motion(!still);
 reduce.addEventListener('change', e => motion(e.matches));
 motion(still);
 
-
-
-const appear = new IntersectionObserver(entries => {
-  for (const item of entries)
-    if (item.isIntersecting) {
-      if (!still) item.target.classList.add('arrive');
-      appear.unobserve(item.target);
+// Keep the sea on a coarse grid, including on high-DPI displays.
+function scene(selector, pixel, paint) {
+  const canvas = $(selector), ctx = canvas.getContext('2d');
+  let visible = false, id, last = -100, t = 0;
+  function draw() { paint(ctx, canvas.width, canvas.height, t) }
+  function loop(now) {
+    if (now - last > 60) {
+      t += Math.min(100, now - last) / 1000;
+      last = now;
+      draw();
     }
-}, {
-  threshold: .08
+    id = requestAnimationFrame(loop);
+  }
+  function sync() {
+    cancelAnimationFrame(id);
+    if (visible && !still && !document.hidden) id = requestAnimationFrame(loop);
+  }
+  new ResizeObserver(() => {
+    canvas.width = Math.ceil(canvas.clientWidth / pixel);
+    canvas.height = Math.ceil(canvas.clientHeight / pixel);
+    draw();
+  }).observe(canvas);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync() }).observe(canvas);
+  new MutationObserver(sync).observe(document.documentElement, {attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange', sync);
+}
+const noise = n => { const x = Math.sin(n * 163.124 + 17) * 43758.54; return x - Math.floor(x) };
+scene('.sky canvas', 6, (ctx,w,h,t) => {
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = 'white';
+  function dot(x,y,opacity,width=1) {
+    ctx.globalAlpha = opacity;
+    ctx.fillRect(Math.floor(x),Math.floor(y),width,1);
+  }
+  for(let i=0;i<w*.33;i++) {
+    const x=noise(i)*w, y=noise(i+122)*(h-37);
+    if(y>15 && y<h-46 && Math.abs(x-w/2)<89) continue;
+    dot(x,y,.1+.85*Math.pow(.5+.5*Math.sin(t*1.4+i*17),2));
+  }
+  for(let row=0;row<35;row++) {
+    const y=h-35+row;
+    for(let x=0;x<w;x++) {
+      const r=noise(x+row*381);
+      if(row>=28) {
+        if(row+r*6>33) dot(x,y,1);
+      } else if(row%7===1 && x%2===0) dot(x,y,row/57);
+      else if(row%6===0 && (x+row)%2===0) dot(x,y,.08,.9);
+      else if(r<.07) dot(x+Math.sin(t+row)*1.5,y,(row/34)**2*(.5+.45*Math.sin(t*2+x)),1+Math.floor(noise(x+81)*5));
+    }
+  }
+  const boat=['.....#.......','.....#.......','....##....#..','....###..##..','...####..##..','..#####.###..','.######.####.','.............','#############','.###########.'];
+  const far=['...#....','...#....','..##..#.','..##.##.','.###.##.','........','########','.######.'];
+  for(let layer=0;layer<2;layer++) {
+    const count=Math.max(1, Math.round(w/79) - (layer ? 0 : 1));
+    const pitch=w/(layer || w<119 ? count : count+1);
+    for(let i=0;i<count;i++) {
+      const sprite=layer?boat:far;
+      const x=Math.round((i+(layer ? .37 : w<119 ? .79 : .94))*pitch+Math.sin(t*.23+i)*3)-Math.floor(sprite[0].length/2);
+      const y=h-(layer?24:33)+Math.round(Math.sin(t*1.35+i*2));
+      sprite.forEach((line,j)=>[...line].forEach((p,k)=>{if(p==='#')dot(x+k,y+j,1)}));
+      for(let j=0;j<3;j++)for(let k=1;k<sprite[0].length-1;k+=2)dot(x+k+Math.sin(t*2+j),y+sprite.length+j,.42/(j+1));
+    }
+  }
 });
-$$('.section h2,.role-row,.feature,details,.end h2').forEach(el => appear.observe(el));
-$$('.feature').forEach((el, i) => {
-  el.style.setProperty('--delay', i * .075 + 's');
-  el.addEventListener('pointermove', e => {
-    if (still) return;
-    const box = el.getBoundingClientRect();
-    el.style.setProperty('--x', e.clientX - box.left + 'px');
-    el.style.setProperty('--y', e.clientY - box.top + 'px');
-  })
+scene('.end canvas', 4, (ctx,w,h,t) => {
+  ctx.clearRect(0,0,w,h);
+  ctx.save();ctx.translate(w/2,h/2);ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<40;i++) {
+    const distance=((noise(i)+t*.055)%1);
+    ctx.save();ctx.rotate(noise(i+90)*Math.PI*2+.08*Math.sin(t*.3+i));
+    ctx.translate((.23+distance*.97)*Math.min(w,h),0);
+    ctx.scale(h*(.16+noise(i+70)*.44),h*(.018+noise(i+8)*.12));
+    const gradient=ctx.createRadialGradient(0,0,0,0,0,1);
+    gradient.addColorStop(0,`hsla(${Math.floor(noise(i+7)*360)},92%,62%,${.155*Math.sin(distance*Math.PI)**2})`);
+    gradient.addColorStop(1,'transparent');ctx.fillStyle=gradient;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  }
+  ctx.restore();
 });

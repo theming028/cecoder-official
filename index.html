@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b7cff">
+<meta name="theme-color" content="#263fa9">
 <title>Cecoder 2.0 · 企业级 AI 研发协作平台</title>
 <meta name="description" content="从需求设计、开发实现到测试交付，体验 Cecoder 团队工作空间、AI 协作与工序编排。">
 <link rel="icon" href="assets/cecoder.svg">
@@ -12,46 +12,28 @@
 <script defer src="app.js"></script>
 </head>
 <body>
-<header id="header">
- <div class="nav wrap">
-  <a href="#home" class="brand"><img src="assets/cecoder.svg" alt="">Cecoder</a>
-  <nav id="nav" aria-label="主导航">
-   <div class="dropdown"><button aria-expanded="false" aria-controls="products">产品 <i data-i="ChevronDown"></i></button>
-    <div class="flyout" id="products">
-     <a href="#demo"><i data-i="PanelsTopLeft"></i><span>协作工作台<small>实际操作一条示例任务</small></span></a>
-     <button data-open="task"><i data-i="Workflow"></i><span>工序编排<small>为团队定制研发流程</small></span></button>
-     <button data-open="auto"><i data-i="CalendarClock"></i><span>自动化任务<small>为重复工作设定运行规则</small></span></button>
-     <button data-open="plugin"><i data-i="Puzzle"></i><span>插件中心<small>探索工具与扩展</small></span></button>
-    </div>
-   </div>
-   <div class="dropdown"><button aria-expanded="false" aria-controls="solutions">解决方案 <i data-i="ChevronDown"></i></button>
-    <div class="flyout" id="solutions">
-     <a href="#scenarios" data-role="0"><i data-i="PencilRuler"></i>产品与设计</a>
-     <a href="#scenarios" data-role="1"><i data-i="CodeXml"></i>研发与测试</a>
-     <a href="#scenarios" data-role="2"><i data-i="ChartNoAxesCombined"></i>团队管理</a>
-    </div>
-   </div>
-   <a href="#enterprise">企业能力</a><a href="#faq">常见问题</a>
-  </nav>
-  <div class="nav-action"><button id="motion" aria-label="关闭页面动效" title="关闭页面动效"><span></span><span></span><span></span><span></span><span></span></button><b></b><button class="btn dark" data-open="home">开始体验 <i data-i="ArrowUpRight"></i></button><button class="menu" aria-label="导航菜单" aria-controls="nav" aria-expanded="false"><i data-i="Menu"></i></button></div>
- </div>
-</header>
 <main id="home">
- <section class="hero">
-  <div class="copy wrap">
-   <button id="release" class="badge">Cecoder 2.0 更新了什么？<i data-i="ChevronRight"></i></button>
-   <h1>这段代码，为什么改？</h1>
-   <p>在 Cecoder 打开一条任务，<wbr>就能看到原始需求、AI 改的代码和测试结果。</p>
-   <div class="actions"><button class="btn primary" data-open="home">立即体验 <i data-i="ArrowRight"></i></button><button class="btn ghost" id="watch"><i data-i="CirclePlay"></i>观看演示 · 17 秒</button></div>
-   <div id="cases" role="group" aria-label="切换示例任务">
-    <button data-case="0"><i data-i="CodeXml"></i>登录优化</button><button data-case="1"><i data-i="PanelsTopLeft"></i>看板设计</button><button data-case="2"><i data-i="ChartNoAxesCombined"></i>订单性能</button>
-   </div>
+<section class="sky">
+ <canvas aria-hidden="true"></canvas>
+ <header class="wrap"><a href="#home" class="brand"><img src="assets/cecoder.svg" alt="">Cecoder</a>
+ <nav><a href="#enterprise">工作空间</a><a href="#faq">常见问题</a><button id="release">更新日志</button><button data-open="home">进入工作台</button></nav></header>
+ <div class="wrap intro">
+  <div class="copy"><small>Powered by</small><b class="maker">GienTech</b>
+   <h1>用 Cecoder 和 AI 一起，<br>从需求走到交付</h1>
+   <p><strong>把一次改动放进一条任务。</strong>从最初的需求，到 AI 修改的代码和测试结果，团队都能在同一个工作空间里查看。接手任务时，不用再翻聊天记录。</p>
+   <div class="actions"><button class="btn" data-open="home">立即体验 <i data-i="ArrowRight"></i></button><button id="watch">观看演示</button></div>
   </div>
-  <svg class="stream" aria-hidden="true" viewBox="0 0 1440 600" preserveAspectRatio="none"></svg>
-  <div id="demo" class="demo" aria-label="团队协作交互示例" role="region">
-   <div class="brief"><span>示例需求</span><strong id="goal"></strong><button id="advance"></button></div>
+  <div class="summary">
+   <button data-open="space"><span><img src="assets/cecoder.svg" alt=""></span><div>团队空间<small>集中管理项目与成员</small></div><em>空间概览</em></button>
+   <button data-open="task"><span><i data-i="Workflow"></i></span><div>研发工序<small>从需求澄清到交付确认</small></div><em>自定义流程</em></button>
+   <button data-open="chat"><span><i data-i="CodeXml"></i></span><span><i data-i="SquareTerminal"></i></span><span><i data-i="Sparkles"></i></span><div>AI 协作<small>编写代码、审查与测试</small></div><em>查看会话</em></button>
+  </div>
+ </div>
+</section>
+  <div id="demo" class="demo wrap" aria-label="团队协作交互示例" role="region">
    <div class="mobile-head"><button data-open="desktop">完整工作台 <i data-i="ArrowUpRight"></i></button><button class="leave" aria-label="退出演示"><i data-i="X"></i></button></div><div id="frame"><div class="window">
     <div class="titlebar"><span class="lights"><b></b><b></b><b></b></span><div><img src="assets/cecoder.svg" alt="">Cecoder <span>/</span> 团队工作空间</div><button class="expand" aria-label="放大工作台" title="放大工作台"><i data-i="Maximize2"></i></button></div>
+    <div class="task-switch" aria-label="切换示例任务"><button data-task="0">登录优化</button><button data-task="1">看板设计</button><button data-task="2">订单性能</button></div>
     <div class="shell">
      <div id="rail"></div>
      <aside class="tasks"><div class="pane-head"><strong>工作空间</strong><button aria-label="新建任务" title="新建任务" data-open="task"><i data-i="SquarePlus"></i></button></div>
@@ -65,32 +47,22 @@
    </div></div>
    <div class="demobar"><span><b></b> 交互示例</span><div id="steps"></div><button id="play" aria-label="播放演示"><i data-i="Play"></i></button></div>
   </div>
- </section>
- <section class="wrap section" id="scenarios">
-  <div class="eyebrow"><i data-i="Layers"></i> 解决方案</div>
-  <h2>谁来接手下一步？</h2>
-  <div class="role-row">
-   <div id="roles"></div>
-   <div class="showcase" id="scene"></div>
-  </div>
- </section>
- <section class="enterprise section" id="enterprise"><div class="wrap">
-  <div class="eyebrow"><i data-i="Network"></i> 企业能力</div>
-  <h2>团队常用工具</h2>
-  <div class="features"></div>
- </div></section>
- <section class="wrap section faq" id="faq"><div><div class="eyebrow"><i data-i="CircleHelp"></i> 常见问题</div><h2>了解 Cecoder</h2></div><div id="questions"></div></section>
- <section class="end"><h2>试着给登录页改一条提示</h2><div class="end-actions"><button class="btn light" data-open="task">新建示例任务 <i data-i="ArrowRight"></i></button></div></section>
+
+<section class="wrap section steps" id="scenarios" aria-label="任务流程">
+ <button data-open="task"><span class="sample">优化登录失败提示<b>新建任务</b></span><small>01</small><strong>写下需求</strong><p>告诉 AI：断网时别只提示“登录失败”，给用户一个重试按钮。</p></button>
+ <button data-open="chat"><span class="sample"><i data-i="GitBranch"></i>feat/login<b>查看变更</b></span><small>02</small><strong>检查改动</strong><p>打开 AI 修改的文件，核对断网和密码错误是否有各自的提示。</p></button>
+ <button data-open="manage"><span class="sample">登录重试测试<b>全部通过</b></span><small>03</small><strong>确认交付</strong><p>检查测试结果，确认网络恢复后可以重试，再把任务交给团队验收。</p></button>
+</section>
+<section class="wrap section" id="enterprise"><h2>个人与团队工作空间</h2><p>独自验证一个想法，或和同事一起交付需求。<br>在同一个工作台里切换。</p>
+ <div class="plans">
+ <article><strong><i data-i="House"></i> 个人空间</strong><h3>一个人开发</h3><p>从本地项目或一次会话开始。</p><ul><li>选择项目目录和工作分支</li><li>把需求和参考资料发给 AI</li><li>在会话中查看代码改动与测试结果</li><li>按需要配置<button data-open="plugin">工具插件</button></li><li>为重复工作设置<button data-open="auto">自动化任务</button></li></ul><button class="btn" data-open="home">进入个人空间 <i data-i="ArrowRight"></i></button></article>
+ <article><strong><i data-i="UsersRound"></i> 团队空间</strong><h3>多人协作</h3><p>按项目组织需求、成员和交付物。</p><ul><li>在共享工作空间里分配任务</li><li>为每条需求编排设计、开发和测试工序</li><li>关联任务的原始需求与交付记录</li><li>通过<button data-open="cal">团队日历</button>查看排期</li><li>在<button data-open="manage">空间概览</button>中跟进进度</li></ul><button class="btn" data-open="space">查看团队空间 <i data-i="ArrowRight"></i></button></article>
+ </div><p class="note"><strong>试试团队协作。</strong> 打开“产品研发团队”，选择“用户登录模块优化”，查看每一步的负责人和产物。本页使用示例数据，不会修改真实项目。</p>
+</section>
+<section class="wrap section" id="faq"><h2>常见问题</h2><div id="questions"></div></section>
 </main>
-<footer>
- <div class="wrap footer-main">
-  <div class="footer-brand"><a class="brand" href="#home"><img src="assets/cecoder.svg" alt="">Cecoder</a><p>面向软件团队的 AI 研发工作台。</p></div>
-  <div class="footer-col"><h3>产品</h3><a href="#demo">协作工作台</a><a href="#scenarios">解决方案</a><a href="#enterprise">企业能力</a></div>
-  <div class="footer-col"><h3>资源</h3><a href="#faq">常见问题</a><a href="#demo" id="footer-demo">观看演示</a><a href="#release" id="footer-release">版本亮点</a></div>
-  <div class="footer-col"><h3>团队</h3><span>中电金信研究院</span><span>数字构建平台实验室</span><span>本地交互原型</span></div>
- </div>
- <div class="wrap footer-bottom"><span>© 2026 Cecoder · 中电金信研究院</span><button id="top">回到顶部 <i data-i="ArrowUp"></i></button></div>
-</footer>
+<footer><div class="end"><canvas aria-hidden="true"></canvas><div><span><img src="assets/cecoder.svg" alt=""></span><h2>把第一条需求交给 Cecoder。</h2><div class="actions"><button class="btn" id="footer-demo"><i data-i="CirclePlay"></i>观看演示</button><button class="btn" data-open="task">新建任务 <i data-i="ArrowRight"></i></button></div></div></div>
+<div class="wrap credits"><b>GienTech　×　Cecoder</b><button id="motion">关闭动效</button><button id="top">回到顶部</button>© 2026 Cecoder</div></footer>
 <dialog id="viewer" aria-labelledby="vtitle"><div class="dialog-head"><img src="assets/cecoder.svg" alt=""><strong id="vtitle"></strong><span id="hint"></span><button aria-label="关闭" class="close"><i data-i="X"></i></button></div><div id="screen"></div><div id="pan"><button data-pan="left">左侧</button><button data-pan="center">中间</button><button data-pan="right">右侧</button><button data-pan="fit">全览</button></div></dialog>
 <dialog id="news" aria-labelledby="ntitle"><button class="close" aria-label="关闭"><i data-i="X"></i></button><div class="eyebrow"><i data-i="Sparkles"></i>Cecoder 2.0</div><h2 id="ntitle">版本亮点</h2><div id="changes"></div></dialog>
 </body></html>
